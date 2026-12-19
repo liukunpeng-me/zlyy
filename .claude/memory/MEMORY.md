@@ -1,0 +1,3 @@
+- /env 共享环境规则已迁移到用户级全局记忆 `~/.claude/CLAUDE.md`（适用于 WSL 下所有项目，不限于本项目）
+- [zlyy 开发环境启动](start-project-dev.md) — 启动命令、端口 13000/13001/13002、rsbuild PATH 坑
+- [nb CLI：source 与 skills](nb-cli-source-skills.md) — nb 运行方式（PATH/NB_CLI_LOG_DISABLED）、nb source 子命令、nb skills 与 20 个 skills、nb env add 接管源码的坑
