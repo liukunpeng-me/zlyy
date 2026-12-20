@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: reference
   originSessionId: bedbcb82-50d3-4845-a70a-7f5dca9cd820
-  modified: 2026-12-19T17:04:50.234Z
+  modified: 2026-12-20T00:24:02.040Z
 ---
 
 `/env` 共享环境规则（含“命令找不到先查 /env，没有就下载装进 /env 并记录”）已写入用户级全局记忆 `~/.claude/CLAUDE.md`。宿主机实际路径 `/opt/stacks/ai-agent/openhands/env`。另有 openhands 侧用户级长期记忆 `/opt/stacks/ai-agent/openhands/openhands/memory/MEMORY.md`（容器内 `/home/openhands/.openhands/memory/MEMORY.md`），同样记录了这些规则。
@@ -29,3 +29,9 @@ metadata:
 ## 遗留
 - `/env/node-v22.24.0-linux-x64`、`/env/yarn-v1.22.22` 两个顶层符号链接仍是 root 属主（之前用 root 容器写入造成，chown 被拦截未修）。
 - openhands 容器默认 PATH 只有 jdk8u、maven 的 bin 和 /usr/local/bin；/env 的 node/yarn 不在默认 PATH 中，需要完整路径或临时 PATH。
+
+## SSH / Git 推送（2026-12-20 实测）
+- `/opt/stacks/ai-agent/openhands/env/.resources/config/ssh`（`env/ssh` 软链）里有 `id_ed25519`(600)/`id_ed25519.pub`（openhands@d3412a1ecf22）、`config`、`known_hosts`、`git-credentials`、`nas`。GitHub 已认这个公钥（`Hi liukunpeng-me!`）。
+- GitHub 22 端口超时，要走 `ssh.github.com:443`（`known_hosts` 里已有 `[ssh.github.com]:443`）。
+- zlyy 仓库 origin 已切为 `ssh://git@ssh.github.com:443/liukunpeng-me/zlyy.git`，仓库级 `core.sshCommand` 用宿主机路径的 key/known_hosts：`ssh -i /opt/stacks/ai-agent/openhands/env/.resources/config/ssh/id_ed25519 -o IdentitiesOnly=yes -o UserKnownHostsFile=/opt/stacks/ai-agent/openhands/env/.resources/config/ssh/known_hosts -o ConnectTimeout=15`（env 自带的 `ssh/config` 写的是容器内 `/env/ssh/...`，WSL 宿主机上不存在，不能直接 `-F`）。
+- 以 openhands 用户 commit/push 时要把 `/opt/stacks/ai-agent/openhands/env/node-v22.24.0-linux-x64/bin` 加进 PATH，否则 husky/lint-staged 与 pre-push hook 会报 `env: 'node': No such file or directory`。
